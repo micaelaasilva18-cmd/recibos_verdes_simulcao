@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulação Pedagógica — Emissão (Recibos Verdes)</title>
+  <!-- Estilos simples: fundo branco, detalhes em verdes -->
+  <style>
+    :root{
+      --green-dark:#0b6b3a;
+      --green-light:#cfeee2;
+      --accent:#2f8f52;
+      --muted:#666;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, 'Helvetica Neue', Arial;
+    }
+    body{background:#fff;margin:0;padding:24px;color:#222}
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:84px;height:84px;border-radius:10px;background:linear-gradient(135deg,var(--green-light),#fff);display:flex;align-items:center;justify-content:center;color:var(--green-dark);font-weight:700}
+    h1{margin:0;font-size:18px}
+    p.lead{margin:4px 0 18px;color:var(--muted)}
+
+    .card{border-radius:10px;box-shadow:0 6px 18px rgba(10,10,10,0.04);padding:16px;margin-bottom:18px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type=text],input[type=date],select,textarea{width:100%;padding:10px;border:1px solid #e6e6e6;border-radius:6px;font-size:14px}
+    textarea{min-height:80px}
+    .row{display:flex;gap:12px}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border:none;border-radius:8px;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+    .small{padding:6px 8px;font-size:13px}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    th{background:linear-gradient(90deg,var(--green-light),#fff)}
+
+    .sim-header{background:linear-gradient(90deg,var(--green-light),#fff);border-left:6px solid var(--green-dark);padding:10px;border-radius:6px;margin-bottom:12px}
+    .sim-header b{color:var(--green-dark)}
+
+    .preview{background:#fff;border:1px dashed #e6e6e6;padding:12px;border-radius:8px}
+    .doc{background:#fff;padding:18px;border-radius:8px;border:1px solid #e9f5ee}
+    .doc h2{margin:0 0 6px;color:var(--green-dark)}
+    .muted{color:var(--muted);font-size:13px}
+
+    .footer-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+    @media(max-width:980px){.grid{grid-template-columns:1fr;}
+      .logo{width:64px;height:64px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">SP</div>
+      <div>
+        <h1>Simulação Pedagógica — Emissão (Recibos Verdes)</h1>
+        <p class="lead">Curso Técnico de Contabilidade · Módulo: Imposto sobre o rendimento (IRS) · Ação: 1125.02/2025</p>
+      </div>
+    </header>
+
+    <div class="sim-header card">
+      <div><b>SIMULAÇÃO PEDAGÓGICA</b> — Documento para fins de avaliação e treino. Não tem valor fiscal.</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>Login Simulado</h3>
+          <label>NIF (simulado)</label>
+          <input id="loginNif" type="text" placeholder="123456789" />
+          <label>Palavra-passe (simulada)</label>
+          <input id="loginPass" type="text" placeholder="palavra123" />
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="btnLogin">Entrar (simulado)</button>
+            <button class="btn ghost" id="btnClear">Limpar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ficha de Emissão</h3>
+          <label>Nome do formando</label>
+          <input id="studentName" type="text" placeholder="Nome completo do formando" />
+
+          <label>Data de emissão</label>
+          <input id="docDate" type="date" />
+
+          <label>Tipo de documento</label>
+          <select id="docType">
+            <option>Fatura</option>
+            <option>Fatura-Recibo</option>
+            <option>Recibo</option>
+          </select>
+
+          <label>Dados do adquirente (texto livre)</label>
+          <textarea id="acquirerData" placeholder="Nome, NIF, Morada..."></textarea>
+
+          <label>Finalidade</label>
+          <select id="purpose">
+            <option>Pagamento de bens/serviços</option>
+            <option>Adiantamento</option>
+            <option>Outro</option>
+          </select>
+
+          <div style="margin-top:12px;">
+            <h4>Produtos / Serviços</h4>
+            <div id="productsList"></div>
+            <div class="row" style="margin-top:8px">
+              <input id="prodDesc" type="text" placeholder="Descrição" />
+              <input id="prodQty" type="text" placeholder="Qtd" style="width:92px" />
+              <input id="prodPrice" type="text" placeholder="Preço unit." style="width:120px" />
+              <button class="btn small" id="addProd">Adicionar</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+            <div class="muted">Totais calculados automaticamente</div>
+            <div><b>Subtotal: €<span id="subtotal">0.00</span></b></div>
+          </div>
+
+          <div class="footer-actions">
+            <button class="btn" id="saveLocal">Guardar (local)</button>
+            <button class="btn" id="generatePdf">Gerar PDF</button>
+            <button class="btn ghost" id="submitForEval">Submeter para avaliação</button>
+          </div>
+
+        </div>
+
+        <div class="card">
+          <h3>Submissões (Gestão / Avaliação)</h3>
+          <div style="margin-bottom:8px">As submissões ficam guardadas localmente (localStorage). Podes exportar em CSV ou visualizar individualmente.</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button class="btn" id="viewSubs">Ver submissões</button>
+            <button class="btn ghost" id="exportCsv">Exportar CSV</button>
+            <button class="btn ghost" id="clearSubs">Limpar submissões</button>
+          </div>
+          <div id="subsTable"></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card preview">
+          <div class="doc" id="docPreview">
+            <h2>Documento (Pré-visualização)</h2>
+            <div class="muted">Este documento é uma <b>Simulação Pedagógica</b> — Curso Técnico de Contabilidade</div>
+            <hr />
+            <div style="display:flex;justify-content:space-between;margin-top:8px">
+              <div>
+                <div><b id="pvStudent">[Nome do formando]</b></div>
+                <div class="muted" id="pvNif">NIF: -</div>
+              </div>
+              <div style="text-align:right">
+                <div id="pvType">Tipo: -</div>
+                <div id="pvDate">Data: -</div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <b>Acquirente / Dados:</b>
+              <div id="pvAcquirer" style="white-space:pre-wrap"></div>
+            </div>
+
+            <div style="margin-top:12px">
+              <b>Linhas:</b>
+              <table id="pvLines"><thead><tr><th>Descrição</th><th>Qtd</th><th>PU</th><th>Total</th></tr></thead><tbody></tbody></table>
+            </div>
+
+            <div style="margin-top:12px;text-align:right">
+              <div><b>Subtotal: €<span id="pvSubtotal">0.00</span></b></div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Notas rápidas</h4>
+          <ul style="padding-left:18px">
+            <li>Este protótipo não é o Portal das Finanças — é uma simulação para treino.</li>
+            <li>Podes guardar localmente, exportar CSV, gerar PDF e (com configuração) enviar por email.</li>
+            <li>Para envio por email automático: integrar EmailJS ou configurar um backend.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+
+  <!-- Bibliotecas para geração de PDF (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // Utilidades
+    const $ = id => document.getElementById(id);
+
+    // Produtos em memória
+    let products = [];
+
+    function formatMoney(v){return Number(v||0).toFixed(2)}
+
+    function renderProducts(){
+      const list = $('productsList');
+      list.innerHTML='';
+      products.forEach((p,i)=>{
+        const div = document.createElement('div');
+        div.style.display='flex';div.style.gap='8px';div.style.marginTop='8px';
+        div.innerHTML=`<div style="flex:1">${p.desc}</div><div style="width:60px">${p.qty}</div><div style="width:110px">€ ${formatMoney(p.price)}</div><div><button class='btn ghost small' data-i='${i}'>Remover</button></div>`;
+        list.appendChild(div);
+      });
+      updatePreview();
+    }
+
+    function updatePreview(){
+      $('pvStudent').innerText = $('studentName').value || '[Nome do formando]';
+      $('pvNif').innerText = 'NIF: ' + ($('loginNif').value || '-');
+      $('pvType').innerText = 'Tipo: ' + $('docType').value;
+      $('pvDate').innerText = 'Data: ' + ($('docDate').value || '-');
+      $('pvAcquirer').innerText = $('acquirerData').value || '-';
+
+      const tbody = $('pvLines').querySelector('tbody');
+      tbody.innerHTML='';
+      let sum = 0;
+      products.forEach(p=>{
+        const row = document.createElement('tr');
+        const total = Number(p.qty||0)*Number(p.price||0);
+        sum += total;
+        row.innerHTML = `<td>${p.desc}</td><td>${p.qty}</td><td>€ ${formatMoney(p.price)}</td><td>€ ${formatMoney(total)}</td>`;
+        tbody.appendChild(row);
+      });
+      $('pvSubtotal').innerText = formatMoney(sum);
+      $('subtotal').innerText = formatMoney(sum);
+    }
+
+    // Eventos
+    $('addProd').addEventListener('click', ()=>{
+      const desc = $('prodDesc').value.trim();
+      const qty = $('prodQty').value.trim()||'1';
+      const price = $('prodPrice').value.trim()||'0';
+      if(!desc){alert('Introduza descrição do produto/serviço');return}
+      products.push({desc,qty:Number(qty),price:Number(price)});
+      $('prodDesc').value='';$('prodQty').value='';$('prodPrice').value='';
+      renderProducts();
+    });
+
+    // Delegation para remover
+    document.addEventListener('click', (e)=>{
+      if(e.target && e.target.matches('button[data-i]')){
+        const i = Number(e.target.getAttribute('data-i'));
+        products.splice(i,1); renderProducts();
+      }
+    });
+
+    // Small interactions
+    $('btnLogin').addEventListener('click', ()=>{
+      alert('Login simulado efetuado — podes preencher a ficha.');
+      // preenche NIF no preview
+      updatePreview();
+    });
+    $('btnClear').addEventListener('click', ()=>{$('loginNif').value='';$('loginPass').value='';updatePreview();});
+
+    // Save local
+    function collectSubmission(){
+      const data = {
+        id:Date.now(),
+        student: $('studentName').value || '(sem nome)',
+        nif: $('loginNif').value || '',
+        date: $('docDate').value || '',
+        type: $('docType').value,
+        acquirer: $('acquirerData').value,
+        purpose: $('purpose').value,
+        products: products,
+        subtotal: $('subtotal').innerText
+      };
+      return data;
+    }
+
+    $('saveLocal').addEventListener('click', ()=>{
+      const s = collectSubmission();
+      const all = JSON.parse(localStorage.getItem('sim_subs')||'[]');
+      all.push(s);
+      localStorage.setItem('sim_subs', JSON.stringify(all));
+      alert('Submissão guardada localmente.');
+      renderSubsTable();
+    });
+
+    $('submitForEval').addEventListener('click', ()=>{
+      const s = collectSubmission();
+      const all = JSON.parse(localStorage.getItem('sim_subs')||'[]'); all.push(s); localStorage.setItem('sim_subs', JSON.stringify(all));
+      alert('Submetido para avaliação (guardado localmente). Se quiseres enviar por email configura o serviço nas instruções do código.');
+      renderSubsTable();
+    });
+
+    // Render submissões
+    function renderSubsTable(){
+      const all = JSON.parse(localStorage.getItem('sim_subs')||'[]');
+      const div = $('subsTable');
+      if(all.length===0){div.innerHTML='<div class="muted">Sem submissões ainda.</div>';return}
+      let html = '<table><thead><tr><th>Aluno</th><th>NIF</th><th>Data</th><th>Tipo</th><th>Subtotal</th><th>Ações</th></tr></thead><tbody>';
+      all.slice().reverse().forEach(s=>{
+        html += `<tr><td>${s.student}</td><td>${s.nif}</td><td>${s.date}</td><td>${s.type}</td><td>€ ${s.subtotal}</td><td><button class='btn ghost small' data-view='${s.id}'>Ver</button></td></tr>`;
+      });
+      html += '</tbody></table>';
+      div.innerHTML = html;
+    }
+
+    document.addEventListener('click',(e)=>{
+      if(e.target && e.target.matches('button[data-view]')){
+        const id = Number(e.target.getAttribute('data-view'));
+        const all = JSON.parse(localStorage.getItem('sim_subs')||'[]');
+        const s = all.find(x=>x.id===id);
+        if(!s){alert('Submissão não encontrada');return}
+        // abrir em nova janela / mostrar detalhe simples
+        const w = window.open('','_blank','width=800,height=600');
+        w.document.write('<pre style="white-space:pre-wrap;font-family:monospace">'+JSON.stringify(s,null,2)+'</pre>');
+      }
+    });
+
+    $('viewSubs').addEventListener('click', renderSubsTable);
+
+    $('clearSubs').addEventListener('click', ()=>{ if(confirm('Apagar todas as submissões locais?')){localStorage.removeItem('sim_subs');renderSubsTable();}});
+
+    $('exportCsv').addEventListener('click', ()=>{
+      const all = JSON.parse(localStorage.getItem('sim_subs')||'[]');
+      if(all.length===0){alert('Sem submissões para exportar');return}
+      const rows = [ ['id','student','nif','date','type','purpose','subtotal','products_json'] ];
+      all.forEach(s=>rows.push([s.id,s.student,s.nif,s.date,s.type,s.purpose,s.subtotal, JSON.stringify(s.products)]));
+      const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='submissoes_simulacao.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // PDF generation using html2canvas + jsPDF
+    $('generatePdf').addEventListener('click', async ()=>{
+      const node = document.getElementById('docPreview');
+      // marca de simulação bem visível
+      node.querySelector('.muted').innerHTML = '<b>SIMULAÇÃO PEDAGÓGICA</b> — Curso Técnico de Contabilidade';
+      const canvas = await html2canvas(node, {scale:2});
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({orientation:'portrait',unit:'pt',format:'a4'});
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      // ajustar dimensão mantendo proporção
+      const imgProps = {width: canvas.width, height: canvas.height};
+      const ratio = Math.min(pageWidth/imgProps.width, pageHeight/imgProps.height);
+      const w = imgProps.width * ratio;
+      const h = imgProps.height * ratio;
+      pdf.addImage(imgData,'PNG', (pageWidth-w)/2, 40, w, h);
+      pdf.save(`simulacao_${($('studentName').value||'aluno').replace(/\s+/g,'_')}.pdf`);
+    });
+
+    // Init: set today's date, render
+    window.addEventListener('load', ()=>{
+      const today = new Date().toISOString().slice(0,10);
+      $('docDate').value = today;
+      renderProducts(); renderSubsTable();
+    });
+
+  </script>
+
+</body>
+</html>
